@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Panel de administración{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <span class="badge badge-miku mb-2">MIKU · ADMINISTRACIÓN</span>
+  <h1 class="h2 fw-bold text-miku mb-2">Panel de administración</h1>
+  <p class="text-muted mb-0">Bienvenido, {{ user.username }}. Desde aquí puedes supervisar las solicitudes de establecimientos y consultar el catálogo público.</p>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-miku h-100 p-3">
+      <p class="small text-muted mb-1">Pendientes de revisión</p>
+      <p class="display-5 fw-bold text-miku mb-0">{{ resumen.pendientes }}</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-miku h-100 p-3">
+      <p class="small text-muted mb-1">Establecimientos aprobados</p>
+      <p class="display-5 fw-bold text-miku-green mb-0">{{ resumen.aprobados }}</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-miku h-100 p-3">
+      <p class="small text-muted mb-1">Establecimientos rechazados</p>
+      <p class="display-5 fw-bold text-secondary mb-0">{{ resumen.rechazados }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="card card-miku p-4 mb-4">
+  <h2 class="h5 fw-bold text-miku">Acciones administrativas</h2>
+  <p class="text-muted">El administrador puede revisar establecimientos pendientes y cambiar su estado a APROBADO o RECHAZADO. La gestión de platos continúa bajo responsabilidad de cada restaurante.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'restaurantes:lista_establecimientos' %}" class="btn btn-miku">Gestionar restaurantes y filtrar</a>
+    <a href="{% url 'restaurantes:pendientes' %}" class="btn btn-outline-miku">Revisión rápida de pendientes</a>
+    <a href="{% url 'catalogo:restaurantes' %}" class="btn btn-outline-miku">Consultar catálogo público</a>
+    <a href="{% url 'catalogo:platos' %}" class="btn btn-outline-miku">Consultar platos</a>
+  </div>
+</div>
+
+{% if recientes %}
+<div class="card card-miku p-3">
+  <h2 class="h5 fw-bold text-miku">Últimos establecimientos registrados</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Establecimiento</th><th>Propietario</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for establecimiento in recientes %}
+        <tr>
+          <td>{{ establecimiento.nombre }}</td>
+          <td>{{ establecimiento.propietario.username }}</td>
+          <td><span class="badge {% if establecimiento.estado == 'APROBADO' %}bg-success{% elif establecimiento.estado == 'PENDIENTE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ establecimiento.get_estado_display }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

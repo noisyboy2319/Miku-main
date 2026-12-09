@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Establecimientos pendientes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h1 class="h3 fw-bold mb-0">Establecimientos pendientes de aprobación</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'restaurantes:lista_establecimientos' %}" class="btn btn-outline-miku btn-sm">Todos los restaurantes y filtros</a>
+    <a href="{% url 'restaurantes:panel_administracion' %}" class="btn btn-outline-miku btn-sm">Volver al panel ADMIN</a>
+  </div>
+</div>
+
+{% if pendientes %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Fotografía</th>
+          <th>Nombre</th>
+          <th>Propietario</th>
+          <th>Dirección</th>
+          <th>Teléfono</th>
+          <th>Correo de contacto</th>
+          <th>Registrado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in pendientes %}
+        <tr>
+          <td>
+            {% if est.fotografia %}<img src="{{ est.fotografia.url }}" class="admin-thumb" alt="Foto de {{ est.nombre }}">
+            {% else %}<span class="text-muted small">Sin foto</span>{% endif %}
+          </td>
+          <td>{{ est.nombre }}</td>
+          <td>{{ est.propietario.username }}</td>
+          <td>{{ est.direccion }}</td>
+          <td>{{ est.telefono }}</td>
+          <td>{{ est.correo_contacto }}</td>
+          <td>{{ est.creado_en|date:"d/m/Y" }}</td>
+          <td class="text-center">
+            <form method="post" action="{% url 'restaurantes:aprobar' est.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
+            </form>
+            <form method="post" action="{% url 'restaurantes:rechazar' est.pk %}" class="d-inline ms-1">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">No hay establecimientos pendientes de aprobación.</div>
+{% endif %}
+{% endblock %}

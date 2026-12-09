@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Restaurantes{% endblock %}
+{% block content %}
+<section class="hero-miku p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge badge-miku mb-3">Gastronomía ayacuchana</span>
+      <h1 class="display-6 fw-bold text-miku mb-2">Encuentra tu próximo sabor favorito</h1>
+      <p class="lead mb-0">Descubre establecimientos locales aprobados y conoce lo que tienen en su carta.</p>
+    </div>
+    <div class="col-lg-5">
+      <form method="get" action="{% url 'catalogo:restaurantes' %}" class="d-flex gap-2" role="search">
+        <label for="buscar-restaurante" class="visually-hidden">Buscar restaurante</label>
+        <input id="buscar-restaurante" type="search" name="q" value="{{ termino }}" class="form-control form-control-lg" placeholder="Buscar restaurante...">
+        <button class="btn btn-miku px-4" type="submit">Buscar</button>
+      </form>
+      <div class="mt-3"><a href="{% url 'catalogo:platos' %}" class="link-dark fw-semibold">Explorar todos los platos →</a></div>
+    </div>
+  </div>
+</section>
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <div><h2 class="h3 fw-bold text-miku mb-1">Restaurantes</h2><p class="text-muted mb-0">{{ restaurantes.paginator.count }} establecimiento(s) encontrado(s)</p></div>
+</div>
+{% if restaurantes %}
+  <div class="row g-4">
+    {% for restaurante in restaurantes %}
+      <div class="col-sm-6 col-xl-4">
+        <article class="card card-miku h-100 overflow-hidden">
+          {% if restaurante.fotografia %}
+            <img src="{{ restaurante.fotografia.url }}" class="restaurant-image" alt="Fotografía del restaurante {{ restaurante.nombre }}">
+          {% else %}
+            <div class="restaurant-placeholder" role="img" aria-label="Restaurante sin fotografía"><span aria-hidden="true">🍲</span><small>Fotografía no disponible</small></div>
+          {% endif %}
+          <div class="px-4 pt-3"><span class="badge badge-miku">Establecimiento aprobado</span></div>
+          <div class="card-body d-flex flex-column p-4">
+            <h3 class="h5 fw-bold text-miku">{{ restaurante.nombre }}</h3>
+            <p class="text-muted flex-grow-1">{{ restaurante.descripcion|truncatechars:135 }}</p>
+            <p class="small mb-3"><span class="fw-semibold">Dirección:</span> {{ restaurante.direccion }}</p>
+            <a href="{% url 'catalogo:detalle_restaurante' restaurante.pk %}" class="btn btn-outline-miku mt-auto">Ver restaurante y carta</a>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+  {% if restaurantes.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Paginación de restaurantes">
+      <ul class="pagination justify-content-center flex-wrap">
+        {% if restaurantes.has_previous %}
+          <li class="page-item"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ restaurantes.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Página {{ restaurantes.number }} de {{ restaurantes.paginator.num_pages }}</span></li>
+        {% if restaurantes.has_next %}
+          <li class="page-item"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ restaurantes.next_page_number }}">Siguiente</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="card card-miku p-5 text-center">
+    <div class="display-5 mb-2" aria-hidden="true">🔎</div>
+    <h3 class="h5 fw-bold">No encontramos restaurantes</h3>
+    <p class="text-muted mb-3">Prueba con otro nombre o vuelve a consultar más tarde.</p>
+    <div><a href="{% url 'catalogo:restaurantes' %}" class="btn btn-outline-miku">Ver todos los restaurantes</a></div>
+  </div>
+{% endif %}
+{% endblock %}

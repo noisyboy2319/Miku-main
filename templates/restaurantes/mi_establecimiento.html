@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Mi establecimiento{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Mi establecimiento</h1>
+
+{% if establecimiento %}
+
+  {% if establecimiento.estado == "PENDIENTE" %}
+    <span class="badge bg-warning text-dark mb-3 fs-6">Estado: Pendiente de aprobación</span>
+  {% elif establecimiento.estado == "APROBADO" %}
+    <span class="badge bg-success mb-3 fs-6">Estado: Aprobado</span>
+  {% else %}
+    <span class="badge bg-danger mb-3 fs-6">Estado: Rechazado</span>
+  {% endif %}
+
+  {% if establecimiento.fotografia %}
+    <img src="{{ establecimiento.fotografia.url }}" class="restaurant-owner-image mb-3" alt="Fotografía de {{ establecimiento.nombre }}">
+  {% endif %}
+  <div class="card card-miku mb-4">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Nombre comercial</dt>
+        <dd class="col-sm-8">{{ establecimiento.nombre }}</dd>
+        <dt class="col-sm-4">Descripción</dt>
+        <dd class="col-sm-8">{{ establecimiento.descripcion }}</dd>
+        <dt class="col-sm-4">Dirección</dt>
+        <dd class="col-sm-8">{{ establecimiento.direccion }}</dd>
+        <dt class="col-sm-4">Teléfono</dt>
+        <dd class="col-sm-8">{{ establecimiento.telefono }}</dd>
+        <dt class="col-sm-4">Correo de contacto</dt>
+        <dd class="col-sm-8">{{ establecimiento.correo_contacto }}</dd>
+        <dt class="col-sm-4">Registrado el</dt>
+        <dd class="col-sm-8">{{ establecimiento.creado_en|date:"d/m/Y H:i" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="{% url 'restaurantes:editar' %}" class="btn btn-outline-primary">
+      Editar información
+    </a>
+    <a href="{% url 'platos:lista' %}" class="btn btn-primary">
+      Gestionar mis platos
+    </a>
+  </div>
+
+{% else %}
+
+  <div class="alert alert-info">
+    Todavía no tienes un establecimiento registrado.
+    <a href="{% url 'restaurantes:registro' %}" class="alert-link">Registra uno ahora.</a>
+  </div>
+
+{% endif %}
+{% endblock %}

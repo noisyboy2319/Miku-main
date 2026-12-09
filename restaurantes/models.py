@@ -1,0 +1,53 @@
+from django.db import models
+
+from usuarios.models import Usuario
+
+
+class Establecimiento(models.Model):
+    """Restaurante registrado en MIKU.
+
+    Asociado a exactamente un usuario con rol RESTAURANTE (OneToOne).
+    Estado inicial: PENDIENTE. Solo el ADMIN puede cambiar el estado,
+    y únicamente desde PENDIENTE.
+    La edición del propietario nunca modifica el campo `estado`.
+    """
+
+    class Estado(models.TextChoices):
+        PENDIENTE = "PENDIENTE", "Pendiente"
+        APROBADO = "APROBADO", "Aprobado"
+        RECHAZADO = "RECHAZADO", "Rechazado"
+
+    propietario = models.OneToOneField(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name="establecimiento",
+        verbose_name="propietario",
+    )
+    nombre = models.CharField(max_length=200, verbose_name="nombre comercial")
+    descripcion = models.TextField(verbose_name="descripción")
+    direccion = models.CharField(max_length=300, verbose_name="dirección")
+    telefono = models.CharField(max_length=20, verbose_name="teléfono de contacto")
+    correo_contacto = models.EmailField(verbose_name="correo de contacto")
+    fotografia = models.ImageField(
+        upload_to="restaurantes/",
+        blank=True,
+        null=True,
+        verbose_name="fotografía del establecimiento",
+        help_text="Imagen JPG o PNG de hasta 5 MB.",
+    )
+    estado = models.CharField(
+        max_length=10,
+        choices=Estado.choices,
+        default=Estado.PENDIENTE,
+        verbose_name="estado",
+    )
+    creado_en = models.DateTimeField(auto_now_add=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "establecimiento"
+        verbose_name_plural = "establecimientos"
+        ordering = ["-creado_en"]
+
+    def __str__(self):
+        return self.nombre

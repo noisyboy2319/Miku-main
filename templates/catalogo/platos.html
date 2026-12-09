@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Explorar platos{% endblock %}
+{% block content %}
+<section class="mb-4">
+  <span class="badge badge-miku mb-2">Catálogo MIKU</span>
+  <h1 class="display-6 fw-bold text-miku mb-2">Explora platos</h1>
+  <p class="text-muted">Busca comidas y filtra por categoría o precio. Solo se muestran platos disponibles de establecimientos aprobados.</p>
+</section>
+<form method="get" action="{% url 'catalogo:platos' %}" class="card card-miku p-3 p-lg-4 mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-4">
+      <label for="buscar-plato" class="form-label fw-semibold">Buscar</label>
+      <input id="buscar-plato" type="search" name="q" value="{{ termino }}" class="form-control" placeholder="Plato o restaurante">
+    </div>
+    <div class="col-md-6 col-lg-2">
+      <label for="categoria" class="form-label fw-semibold">Categoría</label>
+      <select id="categoria" name="categoria" class="form-select">
+        <option value="">Todas</option>
+        {% for valor, etiqueta in categorias %}
+          <option value="{{ valor }}" {% if categoria_seleccionada == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6 col-lg-2">
+      <label for="precio-min" class="form-label fw-semibold">Precio mínimo (S/)</label>
+      <input id="precio-min" type="number" min="0" step="0.01" name="precio_min" value="{{ precio_min }}" class="form-control" placeholder="0.00">
+    </div>
+    <div class="col-md-6 col-lg-2">
+      <label for="precio-max" class="form-label fw-semibold">Precio máximo (S/)</label>
+      <input id="precio-max" type="number" min="0" step="0.01" name="precio_max" value="{{ precio_max }}" class="form-control" placeholder="Sin límite">
+    </div>
+    <div class="col-md-6 col-lg-2 d-grid"><button type="submit" class="btn btn-miku">Aplicar filtros</button></div>
+  </div>
+  {% if error_filtro %}<div class="alert alert-warning mt-3 mb-0" role="alert">{{ error_filtro }} Se muestran los resultados sin aplicar el filtro de precio.</div>{% endif %}
+  <div class="mt-3"><a href="{% url 'catalogo:platos' %}" class="link-secondary small">Limpiar filtros</a></div>
+</form>
+<p class="text-muted">{{ platos.paginator.count }} plato(s) encontrado(s)</p>
+{% if platos %}
+  <div class="row g-4">
+    {% for plato in platos %}
+      <div class="col-sm-6 col-xl-4">
+        <article class="card card-miku h-100 overflow-hidden">
+          {% if plato.fotografia %}<img src="{{ plato.fotografia.url }}" class="dish-image" alt="Fotografía de {{ plato.nombre }}">
+          {% else %}<div class="dish-placeholder" aria-hidden="true">🍽</div>{% endif %}
+          <div class="card-body d-flex flex-column p-4">
+            <span class="small text-miku-green fw-semibold">{{ plato.get_categoria_display }}</span>
+            <h2 class="h5 fw-bold mt-1">{{ plato.nombre }}</h2>
+            <p class="small text-muted mb-2">{{ plato.establecimiento.nombre }}</p>
+            <p class="text-muted flex-grow-1">{{ plato.descripcion|truncatechars:100 }}</p>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <strong class="fs-5 text-miku">S/ {{ plato.precio }}</strong>
+              <a href="{% url 'catalogo:detalle_plato' plato.pk %}" class="btn btn-sm btn-outline-miku">Ver detalle</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+  {% if platos.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Paginación de platos">
+      <ul class="pagination justify-content-center flex-wrap">
+        {% if platos.has_previous %}<li class="page-item"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ platos.previous_page_number }}">Anterior</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Página {{ platos.number }} de {{ platos.paginator.num_pages }}</span></li>
+        {% if platos.has_next %}<li class="page-item"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ platos.next_page_number }}">Siguiente</a></li>{% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="card card-miku p-5 text-center">
+    <div class="display-5 mb-2" aria-hidden="true">🥘</div>
+    <h2 class="h5 fw-bold">No hay platos con esos criterios</h2>
+    <p class="text-muted mb-3">Cambia la búsqueda o elimina algunos filtros.</p>
+    <div><a href="{% url 'catalogo:platos' %}" class="btn btn-outline-miku">Ver todos los platos</a></div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Mis platos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold mb-0">Mis platos — {{ establecimiento.nombre }}</h1>
+  <a href="{% url 'platos:registrar' %}" class="btn btn-primary btn-sm">+ Añadir plato</a>
+</div>
+
+{% if platos %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Fotografía</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Precio (S/)</th>
+          <th class="text-center">Disponible</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plato in platos %}
+        <tr>
+          <td style="width:70px">
+            {% if plato.fotografia %}
+              <img src="{{ plato.fotografia.url }}" alt="{{ plato.nombre }}"
+                   style="width:60px;height:60px;object-fit:cover;" class="rounded">
+            {% else %}
+              <span class="text-muted small">Sin foto</span>
+            {% endif %}
+          </td>
+          <td>{{ plato.nombre }}</td>
+          <td>{{ plato.get_categoria_display }}</td>
+          <td>{{ plato.precio }}</td>
+          <td class="text-center">
+            <form method="post" action="{% url 'platos:toggle' plato.pk %}" class="d-inline">
+              {% csrf_token %}
+              {% if plato.disponible %}
+                <button type="submit" class="btn btn-success btn-sm">Sí</button>
+              {% else %}
+                <button type="submit" class="btn btn-secondary btn-sm">No</button>
+              {% endif %}
+            </form>
+          </td>
+          <td class="text-center">
+            <a href="{% url 'platos:editar' plato.pk %}" class="btn btn-outline-primary btn-sm me-1">Editar</a>
+            <a href="{% url 'platos:eliminar' plato.pk %}" class="btn btn-outline-danger btn-sm">Eliminar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    Todavía no tienes platos registrados.
+    <a href="{% url 'platos:registrar' %}" class="alert-link">Añade el primero.</a>
+  </div>
+{% endif %}
+
+<a href="{% url 'restaurantes:mi_establecimiento' %}" class="btn btn-outline-secondary btn-sm mt-3">
+  ← Volver a mi establecimiento
+</a>
+{% endblock %}

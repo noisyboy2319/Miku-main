@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <section class="hero-miku p-4 p-lg-5 text-center">
+        <span class="badge badge-miku mb-3">Ayacucho, Perú</span>
+        <h1 class="display-6 fw-bold text-miku mb-2">Bienvenido, {{ user.username }}</h1>
+        {% if user.rol == "ADMIN" %}
+          <p class="lead text-muted mb-4">Supervisa MIKU, revisa solicitudes de establecimientos y verifica el catálogo público.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'restaurantes:panel_administracion' %}" class="btn btn-miku px-4">Panel de administración</a>
+            <a href="{% url 'catalogo:restaurantes' %}" class="btn btn-outline-miku px-4">Ver catálogo público</a>
+          </div>
+        {% elif user.rol == "RESTAURANTE" %}
+          <p class="lead text-muted mb-4">Gestiona tu establecimiento y tus platos, y consulta cómo se muestra el catálogo público.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'restaurantes:mi_establecimiento' %}" class="btn btn-miku px-4">Mi establecimiento</a>
+            <a href="/platos/" class="btn btn-outline-miku px-4">Mis platos</a>
+            <a href="{% url 'catalogo:restaurantes' %}" class="btn btn-outline-secondary px-4">Ver catálogo</a>
+          </div>
+        {% else %}
+          <p class="lead text-muted mb-4">Descubre restaurantes locales, explora sus cartas y encuentra algo delicioso en Ayacucho.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'catalogo:restaurantes' %}" class="btn btn-miku btn-lg px-4">Explorar restaurantes</a>
+            <a href="{% url 'catalogo:platos' %}" class="btn btn-outline-miku btn-lg px-4">Buscar platos</a>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% else %}
+  <section class="hero-miku p-4 p-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge badge-miku mb-3">Sabores de Ayacucho</span>
+        <h1 class="display-4 fw-bold text-miku mb-3">Descubre tu próximo lugar favorito para comer</h1>
+        <p class="lead text-muted mb-4">Explora restaurantes locales y consulta los platos disponibles en un solo lugar. MIKU conecta a la comunidad con la gastronomía ayacuchana.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{% url 'catalogo:restaurantes' %}" class="btn btn-miku btn-lg px-4">Ver restaurantes</a>
+          <a href="{% url 'catalogo:platos' %}" class="btn btn-outline-miku btn-lg px-4">Explorar platos</a>
+        </div>
+        <p class="small text-muted mt-4 mb-0">¿Tienes un establecimiento? <a href="/registro/" class="fw-semibold text-miku">Regístrate en MIKU</a>.</p>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="{% static 'images/logo-miku.png' %}" class="img-fluid rounded-4" style="max-width:360px" alt="Logo MIKU, Sabores de Ayacucho">
+      </div>
+    </div>
+  </section>
+  <section class="row g-3 mt-4">
+    <div class="col-md-6"><div class="card card-miku p-4 h-100"><h2 class="h5 fw-bold text-miku">Restaurantes locales</h2><p class="text-muted mb-3">Encuentra establecimientos aprobados y conoce sus datos de contacto.</p><a href="{% url 'catalogo:restaurantes' %}" class="link-dark fw-semibold">Ver restaurantes →</a></div></div>
+    <div class="col-md-6"><div class="card card-miku p-4 h-100"><h2 class="h5 fw-bold text-miku">Platos disponibles</h2><p class="text-muted mb-3">Busca por nombre, categoría y rango de precios.</p><a href="{% url 'catalogo:platos' %}" class="link-dark fw-semibold">Explorar platos →</a></div></div>
+  </section>
+{% endif %}
+{% endblock %}

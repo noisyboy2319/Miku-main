@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Eliminar plato{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+
+    <div class="card shadow-sm border-danger">
+      <div class="card-header bg-danger text-white fw-bold">
+        Confirmar eliminación
+      </div>
+      <div class="card-body p-4">
+        <p>¿Estás seguro de que deseas eliminar el plato
+          <strong>«{{ plato.nombre }}»</strong>?
+        </p>
+        <p class="text-muted small">
+          Esta acción no se puede deshacer.
+          {% if plato.fotografia %}La fotografía asociada también será eliminada.{% endif %}
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'platos:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
