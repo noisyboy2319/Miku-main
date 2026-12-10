@@ -16,7 +16,7 @@ Alcance: solo el caso MIKU. El caso CarGoo no forma parte de este trabajo.
 | R-F02 | HU-01: no se ven los requisitos de contraseña ni cómo mostrarla | Media | Requisitos visibles antes de enviar y botón «Mostrar contraseña» | Cumplido |
 | R-F03 | HU-01: no se evidencia el rechazo por datos inválidos o duplicados | Media | Resumen de errores y mensaje por campo (usuario y correo duplicados) | Cumplido |
 | R-F04 | HU-02: el login pide solo usuario y el registro pide correo | Media | La pantalla aclara que se usa el nombre de usuario, no el correo | Cumplido |
-| R-F05 | HU-02: no hay opción de recuperar la contraseña | Media | **Pendiente (R3).** Se informa que aún no existe; no se implementa el flujo | Parcial |
+| R-F05 | HU-02: no hay opción de recuperar la contraseña | Media | Recuperación por correo (ver `.kiro/specs/recuperacion-cuenta/`) | Cumplido |
 | R-F06 | HU-03: la barra superior no lleva a «Mis platos» y no se ve el bloqueo | Media | Menú por rol (Mi local, Mis platos, Panel ADMIN, Pendientes) y pantalla 403 explicativa | Cumplido |
 | R-F07 | HU-04: teléfono «123456789», dirección sin numeración, correo de otro local | Alta | Validar teléfono (celular de 9 dígitos o fijo 066), dirección con número o S/N y unicidad de teléfono y correo entre locales | Cumplido |
 | R-F08 | HU-04: no se ve el estado «Pendiente» tras registrar | Alta | Aviso previo al registro y explicación del estado en «Mi local» | Cumplido |

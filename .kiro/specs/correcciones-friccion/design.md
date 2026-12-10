@@ -16,5 +16,5 @@
 
 ## Limitaciones conocidas
 - Los teléfonos ya guardados con otro formato no se comparan contra los nuevos al detectar duplicados.
-- La recuperación de contraseña sigue pendiente (R3).
+- Corrección posterior: el botón «Rechazar» de la lista «Restaurantes registrados» enviaba el rechazo sin motivo; ahora abre el cuadro de motivo como en «Pendientes».
 - No se verifica que el teléfono o el correo existan realmente; solo su formato y que no estén repetidos.

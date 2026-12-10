@@ -66,7 +66,28 @@ trazabilidad están en `.kiro/specs/correcciones-friccion/`. Resumen:
 - Registro y edición del local: teléfono, dirección y correo validados; no se repiten entre locales.
 - Rechazo de un establecimiento con motivo obligatorio, visible para el propietario (requiere `python manage.py migrate`).
 - Platos: ayudas de foto y precio, formato único `S/ 12.00`, quitar foto y disponibilidad visible.
-- Pendiente: recuperación de contraseña (R3).
+
+## Verificación de platos y locales
+
+- Los **platos** nuevos quedan «En revisión» y solo se ven en el catálogo cuando el ADMIN los aprueba (menú **Revisar platos**).
+- Si el restaurante cambia el **nombre, la descripción o la foto** de un plato, o los datos o la foto de su **local**, vuelven a revisión y se ocultan del catálogo hasta una nueva aprobación. Precio, categoría y disponibilidad no la piden.
+- El ADMIN puede **retirar** un plato o local aprobado para verificarlo otra vez.
+- Detalle y campos configurables: `.kiro/specs/verificacion-contenido/` y `restaurantes/revision.py`.
+- Al actualizar ejecuta `python manage.py migrate`; los platos que ya existían quedan como aprobados.
+
+## Recuperación de contraseña
+
+Desde «Iniciar sesión» → «¿Olvidaste tu contraseña?». El enlace llega por correo y vence en 1 hora.
+Por defecto el correo se **imprime en la consola del servidor**. Para enviarlo de verdad define antes de iniciar el servidor:
+
+```
+MIKU_EMAIL_HOST=smtp.tu-proveedor.com
+MIKU_EMAIL_PORT=587
+MIKU_EMAIL_USER=tu_usuario
+MIKU_EMAIL_PASSWORD=tu_clave
+MIKU_EMAIL_USE_TLS=1
+MIKU_EMAIL_FROM="MIKU <no-responder@tudominio.com>"
+```
 
 ## Documentación SDD
 

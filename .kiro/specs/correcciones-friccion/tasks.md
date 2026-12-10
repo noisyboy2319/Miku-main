@@ -11,5 +11,5 @@
 - [x] T9. Ayudas del formulario de platos y quitar foto (R-F12, R-F13).
 - [x] T10. Disponibilidad visible en lista y edición (R-F14).
 - [x] T11. Pruebas nuevas: `usuarios/test_friccion.py`, `restaurantes/test_friccion.py`, `platos/test_friccion.py`.
-- [ ] T12. (Pendiente, R3) Recuperación de contraseña por correo.
+- [x] T12. Recuperación de contraseña por correo (spec `recuperacion-cuenta`).
 - [ ] T13. (Pendiente) Probar con usuarios reales y con la aplicación desplegada.
