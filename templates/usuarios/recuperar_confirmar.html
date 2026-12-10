@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Nueva contraseña{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card card-miku">
+      <div class="card-body p-4">
+        {% if validlink %}
+          <h1 class="h3 fw-bold mb-3">Crea tu nueva contraseña</h1>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.errors %}<div class="alert alert-danger py-2" role="alert">No se pudo cambiar la contraseña. Revisa los campos marcados.</div>{% endif %}
+            <div class="mb-3">
+              <label for="{{ form.new_password1.id_for_label }}" class="form-label fw-semibold">{{ form.new_password1.label }}</label>
+              {{ form.new_password1 }}
+              <div class="form-text">Tu contraseña debe cumplir:
+                <ul class="mb-0 ps-3">{% for r in form.requisitos_password %}<li>{{ r }}</li>{% endfor %}</ul>
+              </div>
+              {% for e in form.new_password1.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.new_password2.id_for_label }}" class="form-label fw-semibold">{{ form.new_password2.label }}</label>
+              {{ form.new_password2 }}
+              {% for e in form.new_password2.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-miku w-100">Guardar nueva contraseña</button>
+          </form>
+        {% else %}
+          <h1 class="h3 fw-bold mb-3 text-danger">Enlace no válido</h1>
+          <p>Este enlace ya se usó o venció (dura 1 hora). Pide uno nuevo para continuar.</p>
+          <a href="{% url 'usuarios:recuperar' %}" class="btn btn-miku">Pedir un enlace nuevo</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}{% include "includes/mostrar_password.html" %}{% endblock %}

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
 from django.contrib.auth.password_validation import (
     password_validators_help_texts,
     validate_password,
@@ -157,3 +158,26 @@ class LoginForm(AuthenticationForm):
         self.fields["username"].label = "Nombre de usuario"
         self.fields["username"].widget.attrs.update({"class": "form-control"})
         self.fields["password"].widget.attrs.update({"class": "form-control"})
+
+
+class RecuperarPasswordForm(PasswordResetForm):
+    """Pide el correo de la cuenta. No revela si el correo existe o no."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = "Correo electrónico de tu cuenta"
+        self.fields["email"].widget.attrs.update(
+            {"class": "form-control", "autocomplete": "email", "placeholder": "tucorreo@ejemplo.com"}
+        )
+
+
+class NuevaPasswordForm(SetPasswordForm):
+    """Nueva contraseña con los mismos validadores del registro."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "Nueva contraseña"
+        self.fields["new_password2"].label = "Confirmar nueva contraseña"
+        for campo in self.fields.values():
+            campo.widget.attrs.update({"class": "form-control"})
+        self.requisitos_password = password_validators_help_texts()

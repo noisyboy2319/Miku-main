@@ -7,6 +7,7 @@ Notas:
 - DEBUG=True y SECRET_KEY de ejemplo: válidos solo para el prototipo académico local.
 """
 
+import os
 from pathlib import Path
 
 # Ruta base del proyecto: d:\Miku
@@ -121,3 +122,24 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # --------------------------------------------------------Campo auto por defecto
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ---------------------------------------------------------------------------
+# Recuperación de contraseña por correo
+# ---------------------------------------------------------------------------
+# Por defecto los correos se IMPRIMEN en la consola del servidor (útil para
+# desarrollo y pruebas). Para enviar correos reales, define estas variables de
+# entorno antes de iniciar el servidor (ver README):
+#   MIKU_EMAIL_HOST, MIKU_EMAIL_PORT, MIKU_EMAIL_USER, MIKU_EMAIL_PASSWORD,
+#   MIKU_EMAIL_USE_TLS (1 o 0) y MIKU_EMAIL_FROM.
+if os.environ.get("MIKU_EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["MIKU_EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ.get("MIKU_EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("MIKU_EMAIL_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("MIKU_EMAIL_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("MIKU_EMAIL_USE_TLS", "1") == "1"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = os.environ.get("MIKU_EMAIL_FROM", "MIKU <no-responder@miku.local>")
+# El enlace de recuperación vence en 1 hora (por defecto Django usa 3 días).
+PASSWORD_RESET_TIMEOUT = 3600

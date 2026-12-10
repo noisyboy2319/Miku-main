@@ -87,10 +87,11 @@ class LoginFriccionTests(TestCase):
         resp = self.client.get(reverse("usuarios:login"))
         self.assertContains(resp, "Mostrar contraseña")
 
-    def test_login_informa_que_la_recuperacion_aun_no_existe(self):
+    def test_login_ofrece_recuperar_la_contrasena(self):
+        # Antes solo avisaba que no existía; ahora lleva a la recuperación (R-F05).
         resp = self.client.get(reverse("usuarios:login"))
-        self.assertContains(resp, "Olvidaste tu contraseña")
-        self.assertContains(resp, "aún no está disponible")
+        self.assertContains(resp, "¿Olvidaste tu contraseña?")
+        self.assertContains(resp, reverse("usuarios:recuperar"))
 
     def test_login_con_datos_incorrectos_muestra_mensaje_claro(self):
         _usuario("ana", Usuario.Rol.CLIENTE)

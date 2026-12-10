@@ -1,0 +1,13 @@
+{% autoescape off %}Hola {{ user.get_username }},
+
+Recibimos una solicitud para cambiar la contraseña de tu cuenta de MIKU.
+Si fuiste tú, abre este enlace (vence en 1 hora):
+
+{{ protocol }}://{{ domain }}{% url 'usuarios:recuperar_confirmar' uidb64=uid token=token %}
+
+Tu nombre de usuario es: {{ user.get_username }}
+
+Si no pediste el cambio, ignora este mensaje: tu contraseña no se modificará.
+
+— Equipo MIKU
+{% endautoescape %}

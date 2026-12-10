@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Contraseña actualizada{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card card-miku border-success">
+      <div class="card-body p-4 text-center">
+        <h1 class="h3 fw-bold mb-3 text-success">Contraseña actualizada</h1>
+        <p>Ya puedes iniciar sesión con tu nueva contraseña.</p>
+        <a href="{% url 'usuarios:login' %}" class="btn btn-miku">Iniciar sesión</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

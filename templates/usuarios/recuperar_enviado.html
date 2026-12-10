@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Revisa tu correo{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card card-miku">
+      <div class="card-body p-4 text-center">
+        <h1 class="h3 fw-bold mb-3">Revisa tu correo</h1>
+        <p>Si existe una cuenta con ese correo, te enviamos un enlace para crear una nueva contraseña. Vence en 1 hora.</p>
+        <p class="text-muted small">¿No llegó? Revisa la carpeta de spam o <a href="{% url 'usuarios:recuperar' %}">intenta otra vez</a>.</p>
+        <a href="{% url 'usuarios:login' %}" class="btn btn-miku">Volver a iniciar sesión</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

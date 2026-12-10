@@ -37,9 +37,8 @@
             </label>
             {{ form.password }}
           </div>
-          <p class="small text-muted mb-3">
-            ¿Olvidaste tu contraseña? La recuperación automática aún no está disponible;
-            estará en una próxima versión de MIKU.
+          <p class="small mb-3">
+            <a href="{% url 'usuarios:recuperar' %}">¿Olvidaste tu contraseña?</a>
           </p>
 
           <div class="d-grid">
