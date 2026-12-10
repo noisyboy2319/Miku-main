@@ -1,11 +1,10 @@
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from usuarios.decorators import rol_requerido
+from usuarios.decorators import respuesta_403, rol_requerido
 
 from .forms import PlatoForm
 from .models import Plato
@@ -128,7 +127,7 @@ def editar_plato(request, pk):
     """Edita un plato propio; gestiona la foto anterior con transaction.on_commit."""
     plato = get_object_or_404(Plato, pk=pk)
     if not _es_propietario(plato, request.user):
-        return HttpResponseForbidden()
+        return respuesta_403(request, "Ese plato pertenece a otro establecimiento.")
 
     if request.method == "POST":
         # Capturar ruta anterior ANTES de que el formulario la sobreescriba.
@@ -169,7 +168,7 @@ def eliminar_plato(request, pk):
     """Elimina un plato propio (GET → confirmación; POST → eliminación real)."""
     plato = get_object_or_404(Plato, pk=pk)
     if not _es_propietario(plato, request.user):
-        return HttpResponseForbidden()
+        return respuesta_403(request, "Ese plato pertenece a otro establecimiento.")
 
     if request.method == "POST":
         foto_ruta = plato.fotografia.name if plato.fotografia else None
@@ -204,7 +203,7 @@ def toggle_disponibilidad(request, pk):
 
     plato = get_object_or_404(Plato, pk=pk)
     if not _es_propietario(plato, request.user):
-        return HttpResponseForbidden()
+        return respuesta_403(request, "Ese plato pertenece a otro establecimiento.")
 
     plato.disponible = not plato.disponible
     plato.save(update_fields=["disponible", "actualizado_en"])

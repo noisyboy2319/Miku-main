@@ -29,9 +29,11 @@ class PlatoForm(forms.ModelForm):
         widgets = {
             "nombre": forms.TextInput(attrs={"class": "form-control"}),
             "descripcion": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-            "fotografia": forms.ClearableFileInput(attrs={"class": "form-control"}),
+            "fotografia": forms.FileInput(
+                attrs={"class": "form-control", "accept": "image/jpeg,image/png"}
+            ),
             "precio": forms.NumberInput(
-                attrs={"class": "form-control", "step": "0.01", "min": "0"}
+                attrs={"class": "form-control", "step": "0.01", "min": "0", "placeholder": "12.50"}
             ),
             "categoria": forms.Select(attrs={"class": "form-select"}),
         }
@@ -44,6 +46,46 @@ class PlatoForm(forms.ModelForm):
             },
             "categoria": {"required": "La categoría es obligatoria."},
         }
+
+    quitar_fotografia = forms.BooleanField(
+        required=False,
+        label="Quitar la foto actual",
+    )
+    disponible = forms.BooleanField(
+        required=False,
+        label="Disponible hoy (visible en el catálogo)",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        editando = bool(self.instance and self.instance.pk)
+        self.fields["fotografia"].label = "Fotografía (opcional)"
+        self.fields["fotografia"].help_text = "Opcional. Formatos JPEG o PNG, máximo 5 MB."
+        self.fields["precio"].label = "Precio en soles (S/)"
+        self.fields["precio"].help_text = "Usa punto para los decimales, por ejemplo 12.50."
+        if editando:
+            # Al editar, el restaurante puede cambiar la disponibilidad y quitar la foto.
+            self.fields["disponible"].initial = self.instance.disponible
+            if not self.instance.fotografia:
+                del self.fields["quitar_fotografia"]
+        else:
+            # Al registrar, el plato nace disponible (regla existente de R1).
+            del self.fields["disponible"]
+            del self.fields["quitar_fotografia"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("quitar_fotografia") and not self.files.get("fotografia"):
+            cleaned["fotografia"] = False  # vacía el campo; la vista borra el archivo
+        return cleaned
+
+    def save(self, commit=True):
+        plato = super().save(commit=False)
+        if "disponible" in self.fields:
+            plato.disponible = self.cleaned_data.get("disponible", False)
+        if commit:
+            plato.save()
+        return plato
 
     # ------------------------------------------------------------------
     # Validaciones de campo
