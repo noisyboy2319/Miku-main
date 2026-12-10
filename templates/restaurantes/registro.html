@@ -5,7 +5,11 @@
 <div class="row justify-content-center">
   <div class="col-md-7 col-lg-6">
 
-    <h1 class="h3 fw-bold mb-4">Registrar mi establecimiento</h1>
+    <h1 class="h3 fw-bold mb-3">Registrar mi establecimiento</h1>
+    <div class="alert alert-info small" role="note">
+      Al registrar tu local quedará en estado <strong>Pendiente</strong>. El administrador lo revisará y,
+      si lo aprueba, aparecerá en el catálogo. Si lo rechaza, verás el motivo en «Mi local».
+    </div>
 
     <div class="card shadow-sm">
       <div class="card-body p-4">
@@ -19,6 +23,7 @@
                 {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
               </label>
               {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
               {% if field.errors %}
                 <div class="text-danger small mt-1">
                   {% for e in field.errors %}{{ e }}{% endfor %}

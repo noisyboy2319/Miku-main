@@ -6,6 +6,9 @@ from usuarios.decorators import rol_requerido
 from .forms import EdicionEstablecimientoForm, RegistroEstablecimientoForm
 from .models import Establecimiento
 
+MOTIVO_MIN = 10
+MOTIVO_MAX = 500
+
 
 # ---------------------------------------------------------------------------
 # TB-05 — Vistas del propietario RESTAURANTE
@@ -202,8 +205,18 @@ def rechazar_establecimiento(request, pk):
         )
         return redirect("restaurantes:pendientes")
 
+    motivo = (request.POST.get("motivo") or "").strip()
+    if len(motivo) < MOTIVO_MIN or len(motivo) > MOTIVO_MAX:
+        messages.error(
+            request,
+            f"Para rechazar, escribe el motivo ({MOTIVO_MIN} a {MOTIVO_MAX} caracteres) "
+            "para que el propietario sepa qué corregir.",
+        )
+        return redirect("restaurantes:pendientes")
+
     establecimiento.estado = Establecimiento.Estado.RECHAZADO
-    establecimiento.save(update_fields=["estado", "actualizado_en"])
+    establecimiento.motivo_rechazo = motivo
+    establecimiento.save(update_fields=["estado", "motivo_rechazo", "actualizado_en"])
     messages.success(
         request,
         f"El establecimiento «{establecimiento.nombre}» ha sido rechazado.",

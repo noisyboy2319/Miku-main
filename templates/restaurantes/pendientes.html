@@ -43,10 +43,18 @@
               {% csrf_token %}
               <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
             </form>
-            <form method="post" action="{% url 'restaurantes:rechazar' est.pk %}" class="d-inline ms-1">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
-            </form>
+            <button type="button" class="btn btn-danger btn-sm ms-1" data-bs-toggle="collapse"
+                    data-bs-target="#rechazo-{{ est.pk }}" aria-expanded="false" aria-controls="rechazo-{{ est.pk }}">Rechazar</button>
+            <div class="collapse mt-2 text-start" id="rechazo-{{ est.pk }}">
+              <form method="post" action="{% url 'restaurantes:rechazar' est.pk %}">
+                {% csrf_token %}
+                <label for="motivo-{{ est.pk }}" class="form-label small fw-semibold mb-1">Motivo del rechazo (obligatorio)</label>
+                <textarea id="motivo-{{ est.pk }}" name="motivo" class="form-control form-control-sm" rows="3"
+                          minlength="10" maxlength="500" required
+                          placeholder="Ej. El teléfono no responde; corrige los datos de contacto."></textarea>
+                <button type="submit" class="btn btn-danger btn-sm mt-2">Confirmar rechazo</button>
+              </form>
+            </div>
           </td>
         </tr>
         {% endfor %}

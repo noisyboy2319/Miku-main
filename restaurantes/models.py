@@ -35,6 +35,12 @@ class Establecimiento(models.Model):
         verbose_name="fotografía del establecimiento",
         help_text="Imagen JPG o PNG de hasta 5 MB.",
     )
+    motivo_rechazo = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="motivo del rechazo",
+        help_text="Lo escribe el ADMIN al rechazar el establecimiento.",
+    )
     estado = models.CharField(
         max_length=10,
         choices=Estado.choices,

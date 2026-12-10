@@ -254,10 +254,15 @@ class FlujAprobacionAdminTest(TestCase):
     def test_tcb16_admin_rechaza_pendiente(self):
         """TC-B-16: ADMIN rechaza PENDIENTE → estado RECHAZADO."""
         self.client.login(username="adminb", password="MikuTest123!")
-        resp = self.client.post(self._url_rechazar(self.est_pendiente.pk))
+        # Cambio por la matriz de fricción (HU-06): el rechazo exige un motivo.
+        resp = self.client.post(
+            self._url_rechazar(self.est_pendiente.pk),
+            {"motivo": "El teléfono de contacto no responde."},
+        )
         self.assertRedirects(resp, PENDIENTES_URL, fetch_redirect_response=False)
         self.est_pendiente.refresh_from_db()
         self.assertEqual(self.est_pendiente.estado, Establecimiento.Estado.RECHAZADO)
+        self.assertEqual(self.est_pendiente.motivo_rechazo, "El teléfono de contacto no responde.")
 
 
 class PanelAdministracionTest(TestCase):
