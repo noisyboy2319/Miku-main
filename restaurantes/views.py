@@ -6,8 +6,13 @@ from usuarios.decorators import rol_requerido
 from .forms import EdicionEstablecimientoForm, RegistroEstablecimientoForm
 from .models import Establecimiento
 
-MOTIVO_MIN = 10
-MOTIVO_MAX = 500
+from .revision import (
+    CAMPOS_REVISION_LOCAL,
+    MOTIVO_MAX,
+    MOTIVO_MIN,
+    campos_modificados,
+    tomar_instantanea,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -79,14 +84,25 @@ def editar_establecimiento(request):
         return redirect("restaurantes:registro")
 
     if request.method == "POST":
+        antes = tomar_instantanea(establecimiento, CAMPOS_REVISION_LOCAL)
         form = EdicionEstablecimientoForm(
             request.POST, request.FILES, instance=establecimiento
         )
         if form.is_valid():
-            # save() de ModelForm actualiza solo los campos del formulario;
-            # `estado` no está en Meta.fields, por lo que nunca se toca.
-            form.save()
-            messages.success(request, "Los datos de tu establecimiento han sido actualizados.")
+            # `estado` no está en Meta.fields: el propietario nunca lo cambia
+            # directamente. Solo vuelve a revisión si cambió algo que se verifica.
+            guardado = form.save()
+            cambiados = campos_modificados(antes, guardado, CAMPOS_REVISION_LOCAL)
+            if cambiados and guardado.estado != Establecimiento.Estado.PENDIENTE:
+                guardado.volver_a_revision()
+                messages.warning(
+                    request,
+                    "Guardamos tus cambios. Como modificaste datos o la foto del local, "
+                    "volvió a revisión y no se verá en el catálogo hasta que el "
+                    "administrador lo apruebe de nuevo.",
+                )
+            else:
+                messages.success(request, "Los datos de tu establecimiento han sido actualizados.")
             return redirect("restaurantes:mi_establecimiento")
     else:
         form = EdicionEstablecimientoForm(instance=establecimiento)
@@ -121,10 +137,13 @@ def panel_administracion(request):
         ).count(),
     }
     recientes = Establecimiento.objects.order_by("-creado_en")[:5]
+    from platos.models import Plato  # import local: platos depende de restaurantes
+
+    platos_pendientes = Plato.objects.filter(estado=Plato.Estado.PENDIENTE).count()
     return render(
         request,
         "restaurantes/panel_administracion.html",
-        {"resumen": resumen, "recientes": recientes},
+        {"resumen": resumen, "recientes": recientes, "platos_pendientes": platos_pendientes},
     )
 
 
@@ -222,3 +241,25 @@ def rechazar_establecimiento(request, pk):
         f"El establecimiento «{establecimiento.nombre}» ha sido rechazado.",
     )
     return redirect("restaurantes:pendientes")
+
+
+@rol_requerido("ADMIN")
+def devolver_a_revision(request, pk):
+    """Retira un establecimiento APROBADO del catálogo y lo deja PENDIENTE.
+
+    Sirve cuando el ADMIN necesita verificarlo otra vez. Solo acepta POST.
+    """
+    if request.method != "POST":
+        return redirect("restaurantes:lista_establecimientos")
+
+    establecimiento = get_object_or_404(Establecimiento, pk=pk)
+    if establecimiento.estado != Establecimiento.Estado.APROBADO:
+        messages.error(request, "Solo se puede devolver a revisión un establecimiento APROBADO.")
+        return redirect("restaurantes:lista_establecimientos")
+
+    establecimiento.volver_a_revision()
+    messages.success(
+        request,
+        f"«{establecimiento.nombre}» volvió a revisión y ya no se muestra en el catálogo.",
+    )
+    return redirect("restaurantes:lista_establecimientos")

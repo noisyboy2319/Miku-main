@@ -29,9 +29,14 @@
   </div>
 </div>
 
+<div class="alert alert-{% if platos_pendientes %}warning{% else %}light border{% endif %} d-flex justify-content-between align-items-center flex-wrap gap-2" role="status">
+  <span>Platos en revisión: <strong>{{ platos_pendientes }}</strong></span>
+  <a href="{% url 'platos:revision' %}" class="btn btn-miku btn-sm">Revisar platos</a>
+</div>
+
 <div class="card card-miku p-4 mb-4">
   <h2 class="h5 fw-bold text-miku">Acciones administrativas</h2>
-  <p class="text-muted">El administrador puede revisar establecimientos pendientes y cambiar su estado a APROBADO o RECHAZADO. La gestión de platos continúa bajo responsabilidad de cada restaurante.</p>
+  <p class="text-muted">El administrador puede revisar establecimientos pendientes y cambiar su estado a APROBADO o RECHAZADO. Los platos también se verifican: cada plato nuevo o modificado debe ser aprobado antes de mostrarse. La disponibilidad sigue bajo responsabilidad de cada restaurante.</p>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'restaurantes:lista_establecimientos' %}" class="btn btn-miku">Gestionar restaurantes y filtrar</a>
     <a href="{% url 'restaurantes:pendientes' %}" class="btn btn-outline-miku">Revisión rápida de pendientes</a>

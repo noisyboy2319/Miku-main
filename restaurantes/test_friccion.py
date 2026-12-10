@@ -140,16 +140,22 @@ class EdicionLocalTests(TestCase):
         resp = self.client.get(reverse("restaurantes:editar"))
         self.assertContains(resp, "Celular de 9 dígitos")
 
-    def test_guardar_muestra_confirmacion_y_conserva_el_estado(self):
+    def test_guardar_cambios_muestra_aviso_de_nueva_revision(self):
+        # Cambio de regla (verificación): editar datos del local lo devuelve a revisión.
         resp = self._post(telefono="977 654 321")
-        self.assertContains(resp, "han sido actualizados")
+        self.assertContains(resp, "volvió a revisión")
         self.local.refresh_from_db()
         self.assertEqual(self.local.telefono, "977 654 321")
-        self.assertEqual(self.local.estado, Establecimiento.Estado.APROBADO)
+        self.assertEqual(self.local.estado, Establecimiento.Estado.PENDIENTE)
 
     def test_conservar_los_propios_datos_no_se_toma_como_duplicado(self):
+        self.local.telefono, self.local.direccion = "966 123 456", "Jr. Cusco 123, Ayacucho"
+        self.local.descripcion = "Cocina tradicional de Ayacucho."
+        self.local.save()
         resp = self._post()
         self.assertContains(resp, "han sido actualizados")
+        self.local.refresh_from_db()
+        self.assertEqual(self.local.estado, Establecimiento.Estado.APROBADO)
 
     def test_telefono_invalido_al_editar_no_se_guarda(self):
         resp = self._post(telefono="123456789")

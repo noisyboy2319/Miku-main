@@ -21,6 +21,11 @@ class Plato(models.Model):
         BEBIDA = "BEBIDA", "Bebida"
         OTRO = "OTRO", "Otro"
 
+    class Estado(models.TextChoices):
+        PENDIENTE = "PENDIENTE", "En revisión"
+        APROBADO = "APROBADO", "Aprobado"
+        RECHAZADO = "RECHAZADO", "Rechazado"
+
     establecimiento = models.ForeignKey(
         Establecimiento,
         on_delete=models.CASCADE,
@@ -55,6 +60,18 @@ class Plato(models.Model):
         default=True,
         verbose_name="disponible",
     )
+    estado = models.CharField(
+        max_length=10,
+        choices=Estado.choices,
+        default=Estado.PENDIENTE,
+        verbose_name="estado de verificación",
+        help_text="Solo el ADMIN aprueba o rechaza. Un plato nuevo o modificado queda en revisión.",
+    )
+    motivo_rechazo = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="motivo del rechazo",
+    )
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
 
@@ -68,6 +85,12 @@ class Plato(models.Model):
                 name="plato_precio_no_negativo",
             ),
         ]
+
+    def volver_a_revision(self):
+        """Lo retira del catálogo hasta una nueva aprobación del ADMIN."""
+        self.estado = self.Estado.PENDIENTE
+        self.motivo_rechazo = ""
+        self.save(update_fields=["estado", "motivo_rechazo", "actualizado_en"])
 
     def __str__(self):
         return f"{self.nombre} — {self.establecimiento.nombre}"

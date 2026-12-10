@@ -51,10 +51,24 @@
           <form method="post" action="{% url 'restaurantes:aprobar' est.pk %}" class="flex-fill">
             {% csrf_token %}<button type="submit" class="btn btn-success btn-sm w-100">Aprobar</button>
           </form>
-          <form method="post" action="{% url 'restaurantes:rechazar' est.pk %}" class="flex-fill">
-            {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm w-100">Rechazar</button>
+          <button type="button" class="btn btn-danger btn-sm flex-fill" data-bs-toggle="collapse"
+                  data-bs-target="#rechazo-{{ est.pk }}" aria-expanded="false" aria-controls="rechazo-{{ est.pk }}">Rechazar</button>
+        </div>
+        <div class="collapse mt-2" id="rechazo-{{ est.pk }}">
+          <form method="post" action="{% url 'restaurantes:rechazar' est.pk %}">
+            {% csrf_token %}
+            <label for="motivo-{{ est.pk }}" class="form-label small fw-semibold mb-1">Motivo del rechazo (obligatorio)</label>
+            <textarea id="motivo-{{ est.pk }}" name="motivo" class="form-control form-control-sm" rows="3"
+                      minlength="10" maxlength="500" required
+                      placeholder="Ej. El teléfono no responde; corrige los datos de contacto."></textarea>
+            <button type="submit" class="btn btn-danger btn-sm mt-2">Confirmar rechazo</button>
           </form>
         </div>
+        {% elif est.estado == "APROBADO" %}
+        <form method="post" action="{% url 'restaurantes:devolver' est.pk %}" class="mt-auto"
+              onsubmit="return confirm('Se retirará del catálogo hasta que lo apruebes de nuevo. ¿Continuar?');">
+          {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm w-100">Retirar y volver a revisar</button>
+        </form>
         {% endif %}
       </div>
     </article>

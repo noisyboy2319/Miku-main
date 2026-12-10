@@ -42,6 +42,7 @@ def _plato(est, **cambios):
     campos = dict(
         establecimiento=est, nombre="Puca Picante", descripcion="Plato tradicional",
         precio=Decimal("12"), categoria=Plato.Categoria.PLATO_DE_FONDO, disponible=True,
+        estado=Plato.Estado.APROBADO,
     )
     campos.update(cambios)
     return Plato.objects.create(**campos)

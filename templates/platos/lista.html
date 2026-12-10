@@ -9,7 +9,11 @@
 </div>
 
 {% if platos %}
-  <p class="text-muted small">Solo los platos <strong>disponibles</strong> se muestran en el catálogo. Usa el botón de la columna «Disponibilidad» para ocultar un plato agotado o volver a mostrarlo.</p>
+  <div class="alert alert-info small" role="note">
+    Cada plato nuevo o modificado (nombre, descripción o foto) pasa por una <strong>verificación del administrador</strong>.
+    Mientras está <strong>En revisión</strong> o <strong>Rechazado</strong> no se muestra en el catálogo.
+  </div>
+  <p class="text-muted small">Solo los platos <strong>aprobados y disponibles</strong> se muestran en el catálogo. Usa el botón de la columna «Disponibilidad» para ocultar un plato agotado o volver a mostrarlo.</p>
   <div class="table-responsive">
     <table class="table table-bordered table-hover bg-white align-middle">
       <thead class="table-dark">
@@ -18,6 +22,7 @@
           <th>Nombre</th>
           <th>Categoría</th>
           <th>Precio</th>
+          <th class="text-center">Verificación</th>
           <th class="text-center">Disponibilidad</th>
           <th class="text-center">Acciones</th>
         </tr>
@@ -36,6 +41,13 @@
           <td>{{ plato.nombre }}</td>
           <td>{{ plato.get_categoria_display }}</td>
           <td>{{ plato.precio|soles }}</td>
+          <td class="text-center">
+            {% if plato.estado == "APROBADO" %}<span class="badge bg-success">Aprobado</span>
+            {% elif plato.estado == "PENDIENTE" %}<span class="badge bg-warning text-dark">En revisión</span>
+            {% else %}<span class="badge bg-danger">Rechazado</span>
+              {% if plato.motivo_rechazo %}<div class="small text-muted mt-1">Motivo: {{ plato.motivo_rechazo }}</div>{% endif %}
+            {% endif %}
+          </td>
           <td class="text-center">
             <form method="post" action="{% url 'platos:toggle' plato.pk %}" class="d-inline">
               {% csrf_token %}

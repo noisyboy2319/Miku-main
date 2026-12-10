@@ -5,7 +5,18 @@
 <div class="row justify-content-center">
   <div class="col-md-7 col-lg-6">
 
-    <h1 class="h3 fw-bold mb-4">{{ titulo }}</h1>
+    <h1 class="h3 fw-bold mb-3">{{ titulo }}</h1>
+    {% if plato %}
+      <div class="alert alert-warning small" role="note">
+        Si cambias el <strong>nombre, la descripción o la foto</strong>, el plato volverá a
+        <strong>revisión</strong> y se ocultará del catálogo hasta que el administrador lo apruebe.
+        El precio, la categoría y la disponibilidad se pueden cambiar sin revisión.
+      </div>
+    {% else %}
+      <div class="alert alert-info small" role="note">
+        Tu plato quedará <strong>En revisión</strong>. Se mostrará en el catálogo cuando el administrador lo apruebe.
+      </div>
+    {% endif %}
 
     <div class="card shadow-sm">
       <div class="card-body p-4">

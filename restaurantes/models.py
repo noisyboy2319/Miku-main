@@ -7,9 +7,11 @@ class Establecimiento(models.Model):
     """Restaurante registrado en MIKU.
 
     Asociado a exactamente un usuario con rol RESTAURANTE (OneToOne).
-    Estado inicial: PENDIENTE. Solo el ADMIN puede cambiar el estado,
-    y únicamente desde PENDIENTE.
-    La edición del propietario nunca modifica el campo `estado`.
+    Estado inicial: PENDIENTE. Solo el ADMIN aprueba o rechaza (desde PENDIENTE)
+    y puede retirar un local APROBADO para verificarlo otra vez.
+    El propietario no cambia el `estado` a mano, pero si modifica datos que se
+    verifican (ver restaurantes/revision.py) el local vuelve a PENDIENTE y se
+    oculta del catálogo hasta una nueva aprobación.
     """
 
     class Estado(models.TextChoices):
@@ -54,6 +56,12 @@ class Establecimiento(models.Model):
         verbose_name = "establecimiento"
         verbose_name_plural = "establecimientos"
         ordering = ["-creado_en"]
+
+    def volver_a_revision(self):
+        """Lo retira del catálogo hasta una nueva aprobación del ADMIN."""
+        self.estado = self.Estado.PENDIENTE
+        self.motivo_rechazo = ""
+        self.save(update_fields=["estado", "motivo_rechazo", "actualizado_en"])
 
     def __str__(self):
         return self.nombre

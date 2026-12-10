@@ -64,6 +64,7 @@ def detalle_restaurante(request, pk):
     platos = Plato.objects.filter(
         establecimiento=restaurante,
         disponible=True,
+        estado=Plato.Estado.APROBADO,
     ).order_by("categoria", "nombre")
 
     return render(
@@ -82,6 +83,7 @@ def lista_platos(request):
 
     platos = Plato.objects.filter(
         disponible=True,
+        estado=Plato.Estado.APROBADO,
         establecimiento__estado=Establecimiento.Estado.APROBADO,
     ).select_related("establecimiento").order_by("nombre")
 
@@ -138,6 +140,7 @@ def detalle_plato(request, pk):
     plato = get_object_or_404(
         Plato.objects.select_related("establecimiento").filter(
             disponible=True,
+            estado=Plato.Estado.APROBADO,
             establecimiento__estado=Establecimiento.Estado.APROBADO,
         ),
         pk=pk,

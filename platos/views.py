@@ -4,6 +4,14 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from restaurantes.revision import (
+    CAMPOS_REVISION_PLATO,
+    MOTIVO_MAX,
+    MOTIVO_MIN,
+    campos_modificados,
+    motivo_valido,
+    tomar_instantanea,
+)
 from usuarios.decorators import respuesta_403, rol_requerido
 
 from .forms import PlatoForm
@@ -106,7 +114,11 @@ def registrar_plato(request):
             plato = form.save(commit=False)
             plato.establecimiento = establecimiento   # asignado en servidor
             plato.save()
-            messages.success(request, f"Plato «{plato.nombre}» registrado correctamente.")
+            messages.success(
+                request,
+                f"Plato «{plato.nombre}» registrado. Quedó en revisión: se mostrará en el "
+                "catálogo cuando el administrador lo apruebe.",
+            )
             return redirect("platos:lista")
     else:
         form = PlatoForm()
@@ -132,6 +144,7 @@ def editar_plato(request, pk):
     if request.method == "POST":
         # Capturar ruta anterior ANTES de que el formulario la sobreescriba.
         foto_anterior = plato.fotografia.name if plato.fotografia else None
+        antes = tomar_instantanea(plato, CAMPOS_REVISION_PLATO)
 
         form = PlatoForm(request.POST, request.FILES, instance=plato)
         if form.is_valid():
@@ -147,7 +160,17 @@ def editar_plato(request, pk):
                     lambda: _borrar_foto_si_existe(ruta, excluir_pk=pk)
                 )
 
-            messages.success(request, f"Plato «{plato_guardado.nombre}» actualizado.")
+            cambiados = campos_modificados(antes, plato_guardado, CAMPOS_REVISION_PLATO)
+            if cambiados and plato_guardado.estado != Plato.Estado.PENDIENTE:
+                plato_guardado.volver_a_revision()
+                messages.warning(
+                    request,
+                    f"Plato «{plato_guardado.nombre}» actualizado. Como cambiaste el nombre, "
+                    "la descripción o la foto, volvió a revisión y no se verá en el catálogo "
+                    "hasta que el administrador lo apruebe de nuevo.",
+                )
+            else:
+                messages.success(request, f"Plato «{plato_guardado.nombre}» actualizado.")
             return redirect("platos:lista")
     else:
         form = PlatoForm(instance=plato)
@@ -211,3 +234,88 @@ def toggle_disponibilidad(request, pk):
     estado = "disponible" if plato.disponible else "no disponible"
     messages.success(request, f"«{plato.nombre}» marcado como {estado}.")
     return redirect("platos:lista")
+
+
+# ---------------------------------------------------------------------------
+# Verificación de platos — vistas del ADMIN
+# ---------------------------------------------------------------------------
+
+@rol_requerido("ADMIN")
+def revision_platos(request):
+    """Lista de platos para verificar, con filtro por estado (por defecto, en revisión)."""
+    estado = request.GET.get("estado", Plato.Estado.PENDIENTE).strip().upper()
+    validos = {valor for valor, _etiqueta in Plato.Estado.choices}
+    platos = Plato.objects.select_related(
+        "establecimiento", "establecimiento__propietario"
+    ).order_by("-actualizado_en")
+    if estado in validos:
+        platos = platos.filter(estado=estado)
+    else:
+        estado = "TODOS"
+    conteos = {valor: Plato.objects.filter(estado=valor).count() for valor in validos}
+    return render(
+        request,
+        "platos/revision.html",
+        {
+            "platos": platos,
+            "estado_seleccionado": estado,
+            "estados": Plato.Estado.choices,
+            "conteos": conteos,
+        },
+    )
+
+
+def _plato_para_revisar(pk):
+    return get_object_or_404(Plato.objects.select_related("establecimiento"), pk=pk)
+
+
+@require_POST
+@rol_requerido("ADMIN")
+def aprobar_plato(request, pk):
+    plato = _plato_para_revisar(pk)
+    if plato.estado != Plato.Estado.PENDIENTE:
+        messages.error(request, "Solo se pueden aprobar platos que están en revisión.")
+        return redirect("platos:revision")
+    plato.estado = Plato.Estado.APROBADO
+    plato.motivo_rechazo = ""
+    plato.save(update_fields=["estado", "motivo_rechazo", "actualizado_en"])
+    messages.success(request, f"Plato «{plato.nombre}» aprobado.")
+    return redirect("platos:revision")
+
+
+@require_POST
+@rol_requerido("ADMIN")
+def rechazar_plato(request, pk):
+    plato = _plato_para_revisar(pk)
+    if plato.estado != Plato.Estado.PENDIENTE:
+        messages.error(request, "Solo se pueden rechazar platos que están en revisión.")
+        return redirect("platos:revision")
+    motivo = motivo_valido(request.POST.get("motivo"))
+    if motivo is None:
+        messages.error(
+            request,
+            f"Para rechazar, escribe el motivo ({MOTIVO_MIN} a {MOTIVO_MAX} caracteres) "
+            "para que el restaurante sepa qué corregir.",
+        )
+        return redirect("platos:revision")
+    plato.estado = Plato.Estado.RECHAZADO
+    plato.motivo_rechazo = motivo
+    plato.save(update_fields=["estado", "motivo_rechazo", "actualizado_en"])
+    messages.success(request, f"Plato «{plato.nombre}» rechazado.")
+    return redirect("platos:revision")
+
+
+@require_POST
+@rol_requerido("ADMIN")
+def devolver_plato(request, pk):
+    """Retira un plato APROBADO del catálogo para verificarlo otra vez."""
+    plato = _plato_para_revisar(pk)
+    if plato.estado != Plato.Estado.APROBADO:
+        messages.error(request, "Solo se puede devolver a revisión un plato APROBADO.")
+        return redirect("platos:revision")
+    plato.volver_a_revision()
+    messages.success(
+        request,
+        f"Plato «{plato.nombre}» retirado del catálogo; quedó en revisión.",
+    )
+    return redirect("platos:revision")

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Verificación de platos{% endblock %}
+{% block content %}
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <span class="badge badge-miku mb-2">MIKU · ADMINISTRACIÓN</span>
+      <h1 class="h2 fw-bold text-miku mb-1">Verificación de platos</h1>
+      <p class="text-muted mb-0">Aprueba o rechaza los platos nuevos o modificados. Solo los aprobados se muestran en el catálogo.</p>
+    </div>
+    <a href="{% url 'restaurantes:panel_administracion' %}" class="btn btn-outline-miku">Volver al panel</a>
+  </div>
+</section>
+
+<ul class="nav nav-pills mb-3">
+  {% for valor, etiqueta in estados %}
+  <li class="nav-item">
+    <a class="nav-link {% if estado_seleccionado == valor %}active{% endif %}" href="?estado={{ valor }}">
+      {{ etiqueta }} <span class="badge bg-light text-dark">{% for k, v in conteos.items %}{% if k == valor %}{{ v }}{% endif %}{% endfor %}</span>
+    </a>
+  </li>
+  {% endfor %}
+  <li class="nav-item"><a class="nav-link {% if estado_seleccionado == 'TODOS' %}active{% endif %}" href="?estado=TODOS">Todos</a></li>
+</ul>
+
+{% if platos %}
+<div class="table-responsive">
+  <table class="table table-bordered bg-white align-middle">
+    <thead class="table-dark">
+      <tr><th>Foto</th><th>Plato</th><th>Restaurante</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for plato in platos %}
+      <tr>
+        <td style="width:80px">
+          {% if plato.fotografia %}<img src="{{ plato.fotografia.url }}" alt="{{ plato.nombre }}" style="width:70px;height:70px;object-fit:cover;" class="rounded">
+          {% else %}<span class="text-muted small">Sin foto</span>{% endif %}
+        </td>
+        <td><strong>{{ plato.nombre }}</strong><div class="small text-muted">{{ plato.descripcion|truncatechars:90 }}</div></td>
+        <td>{{ plato.establecimiento.nombre }}<div class="small text-muted">{{ plato.establecimiento.propietario.username }}</div></td>
+        <td>{{ plato.precio|soles }}</td>
+        <td>
+          <span class="badge {% if plato.estado == 'APROBADO' %}bg-success{% elif plato.estado == 'PENDIENTE' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ plato.get_estado_display }}</span>
+          {% if plato.estado == "RECHAZADO" and plato.motivo_rechazo %}<div class="small text-muted mt-1">Motivo: {{ plato.motivo_rechazo }}</div>{% endif %}
+        </td>
+        <td style="min-width:210px">
+          {% if plato.estado == "PENDIENTE" %}
+            <form method="post" action="{% url 'platos:aprobar' plato.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-success btn-sm">Aprobar</button></form>
+            <button type="button" class="btn btn-danger btn-sm ms-1" data-bs-toggle="collapse" data-bs-target="#rechazo-plato-{{ plato.pk }}" aria-expanded="false" aria-controls="rechazo-plato-{{ plato.pk }}">Rechazar</button>
+            <div class="collapse mt-2" id="rechazo-plato-{{ plato.pk }}">
+              <form method="post" action="{% url 'platos:rechazar' plato.pk %}">
+                {% csrf_token %}
+                <label for="motivo-plato-{{ plato.pk }}" class="form-label small fw-semibold mb-1">Motivo del rechazo (obligatorio)</label>
+                <textarea id="motivo-plato-{{ plato.pk }}" name="motivo" class="form-control form-control-sm" rows="3" minlength="10" maxlength="500" required placeholder="Ej. La foto no corresponde al plato."></textarea>
+                <button type="submit" class="btn btn-danger btn-sm mt-2">Confirmar rechazo</button>
+              </form>
+            </div>
+          {% elif plato.estado == "APROBADO" %}
+            <form method="post" action="{% url 'platos:devolver' plato.pk %}" onsubmit="return confirm('Se retirará del catálogo hasta que lo apruebes de nuevo. ¿Continuar?');">
+              {% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Retirar y volver a revisar</button>
+            </form>
+          {% else %}
+            <span class="small text-muted">El restaurante debe corregirlo; al editarlo vuelve a revisión.</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No hay platos en este estado.</div>
+{% endif %}
+{% endblock %}

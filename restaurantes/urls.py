@@ -15,4 +15,5 @@ urlpatterns = [
     path("pendientes/", views.lista_pendientes, name="pendientes"),
     path("<int:pk>/aprobar/", views.aprobar_establecimiento, name="aprobar"),
     path("<int:pk>/rechazar/", views.rechazar_establecimiento, name="rechazar"),
+    path("<int:pk>/devolver/", views.devolver_a_revision, name="devolver"),
 ]

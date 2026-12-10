@@ -66,6 +66,7 @@ class CatalogoPublicoTests(TestCase):
             precio=Decimal("18.00"),
             categoria=Plato.Categoria.PLATO_DE_FONDO,
             disponible=True,
+            estado=Plato.Estado.APROBADO,
         )
         cls.plato_no_disponible = Plato.objects.create(
             establecimiento=cls.local,
@@ -74,6 +75,7 @@ class CatalogoPublicoTests(TestCase):
             precio=Decimal("7.00"),
             categoria=Plato.Categoria.BEBIDA,
             disponible=False,
+            estado=Plato.Estado.APROBADO,
         )
         cls.plato_local_pendiente = Plato.objects.create(
             establecimiento=cls.local_pendiente,
@@ -82,6 +84,7 @@ class CatalogoPublicoTests(TestCase):
             precio=Decimal("10.00"),
             categoria=Plato.Categoria.ENTRADA,
             disponible=True,
+            estado=Plato.Estado.APROBADO,
         )
 
     def test_catalogo_restaurantes_es_publico_para_visitante(self):
