@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formato %}
 {% block title %}Mis platos{% endblock %}
 
 {% block content %}
@@ -8,6 +9,7 @@
 </div>
 
 {% if platos %}
+  <p class="text-muted small">Solo los platos <strong>disponibles</strong> se muestran en el catálogo. Usa el botón de la columna «Disponibilidad» para ocultar un plato agotado o volver a mostrarlo.</p>
   <div class="table-responsive">
     <table class="table table-bordered table-hover bg-white align-middle">
       <thead class="table-dark">
@@ -15,8 +17,8 @@
           <th>Fotografía</th>
           <th>Nombre</th>
           <th>Categoría</th>
-          <th>Precio (S/)</th>
-          <th class="text-center">Disponible</th>
+          <th>Precio</th>
+          <th class="text-center">Disponibilidad</th>
           <th class="text-center">Acciones</th>
         </tr>
       </thead>
@@ -33,14 +35,16 @@
           </td>
           <td>{{ plato.nombre }}</td>
           <td>{{ plato.get_categoria_display }}</td>
-          <td>{{ plato.precio }}</td>
+          <td>{{ plato.precio|soles }}</td>
           <td class="text-center">
             <form method="post" action="{% url 'platos:toggle' plato.pk %}" class="d-inline">
               {% csrf_token %}
               {% if plato.disponible %}
-                <button type="submit" class="btn btn-success btn-sm">Sí</button>
+                <span class="badge bg-success d-block mb-1">Disponible</span>
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Marcar como agotado</button>
               {% else %}
-                <button type="submit" class="btn btn-secondary btn-sm">No</button>
+                <span class="badge bg-secondary d-block mb-1">Agotado (oculto en el catálogo)</span>
+                <button type="submit" class="btn btn-outline-success btn-sm">Marcar como disponible</button>
               {% endif %}
             </form>
           </td>

@@ -249,6 +249,17 @@ class FotografiaPublicaRestauranteTests(TestCase):
         self.assertContains(response, "Fotografía no disponible")
 
     def test_catalogo_muestra_fotografia_del_establecimiento_aprobado(self):
+        # Corrección: la prueba usaba self.local sin crearlo (no existía setUp).
+        propietario = Usuario.objects.create_user(
+            username="local_con_foto", email="con_foto@example.com",
+            password="TestMiku123!", rol=Usuario.Rol.RESTAURANTE,
+        )
+        self.local = Establecimiento.objects.create(
+            propietario=propietario, nombre="Sazón Ayacuchano",
+            descripcion="Descripción de prueba", direccion="Jr. Cusco 123",
+            telefono="966 123 456", correo_contacto="con-foto@local.example",
+            estado=Establecimiento.Estado.APROBADO,
+        )
         import base64
         from django.core.files.uploadedfile import SimpleUploadedFile
         from django.test import override_settings

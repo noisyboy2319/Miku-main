@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formato %}
 {% block title %}{{ plato.nombre }}{% endblock %}
 {% block content %}
 <nav aria-label="Ruta de navegación" class="mb-3"><a href="{% url 'catalogo:platos' %}" class="link-secondary">Platos</a> <span class="text-muted">/</span> <span aria-current="page">{{ plato.nombre }}</span></nav>
@@ -16,7 +17,7 @@
     <p class="fs-5">{{ plato.descripcion }}</p>
     <div class="hero-miku p-4 my-4">
       <div class="small text-muted">Precio</div>
-      <div class="display-6 fw-bold text-miku">S/ {{ plato.precio }}</div>
+      <div class="display-6 fw-bold text-miku">{{ plato.precio|soles }}</div>
     </div>
     <a href="{% url 'catalogo:detalle_restaurante' plato.establecimiento.pk %}" class="btn btn-miku">Ver restaurante y más platos</a>
     <a href="{% url 'catalogo:platos' %}" class="btn btn-outline-secondary ms-2">Volver al catálogo</a>

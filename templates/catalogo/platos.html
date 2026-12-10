@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formato %}
 {% block title %}Explorar platos{% endblock %}
 {% block content %}
 <section class="mb-4">
@@ -48,7 +49,7 @@
             <p class="small text-muted mb-2">{{ plato.establecimiento.nombre }}</p>
             <p class="text-muted flex-grow-1">{{ plato.descripcion|truncatechars:100 }}</p>
             <div class="d-flex justify-content-between align-items-center mt-2">
-              <strong class="fs-5 text-miku">S/ {{ plato.precio }}</strong>
+              <strong class="fs-5 text-miku">{{ plato.precio|soles }}</strong>
               <a href="{% url 'catalogo:detalle_plato' plato.pk %}" class="btn btn-sm btn-outline-miku">Ver detalle</a>
             </div>
           </div>
