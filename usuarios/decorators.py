@@ -1,7 +1,15 @@
 from functools import wraps
 
-from django.http import HttpResponseForbidden
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
+
+
+def respuesta_403(request, motivo=None):
+    """Pantalla de «Acceso no permitido» con estado HTTP 403.
+
+    Sustituye a la respuesta en blanco para que la persona entienda por qué
+    no puede entrar (hallazgo HU-03 de la matriz de fricción).
+    """
+    return render(request, "errores/403.html", {"motivo": motivo}, status=403)
 
 
 def rol_requerido(*roles):
@@ -28,7 +36,7 @@ def rol_requerido(*roles):
             if not request.user.is_authenticated:
                 return redirect(f"/login/?next={request.path}")
             if request.user.rol not in roles:
-                return HttpResponseForbidden()
+                return respuesta_403(request)
             return vista(request, *args, **kwargs)
         return wrapper
     return decorador

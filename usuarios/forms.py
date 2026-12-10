@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import (
+    password_validators_help_texts,
+    validate_password,
+)
 from django.core.exceptions import ValidationError
 
 from .models import Usuario
@@ -10,6 +13,16 @@ from .models import Usuario
 ROL_REGISTRO_CHOICES = [
     (Usuario.Rol.CLIENTE, "Cliente"),
     (Usuario.Rol.RESTAURANTE, "Restaurante"),
+]
+
+
+# Opciones que ve la persona al registrarse. La primera (vacía) obliga a elegir
+# el tipo de cuenta de forma consciente y evita que un dueño de restaurante
+# cree por error una cuenta de cliente (hallazgo HU-01 de la matriz de fricción).
+ROL_REGISTRO_OPCIONES = [
+    ("", "Selecciona el tipo de cuenta"),
+    (Usuario.Rol.CLIENTE, "Cliente: quiero descubrir restaurantes y platos"),
+    (Usuario.Rol.RESTAURANTE, "Restaurante: quiero registrar mi local y publicar mis platos"),
 ]
 
 
@@ -53,11 +66,16 @@ class RegistroForm(forms.Form):
     rol = forms.CharField(
         label="Rol",
         widget=forms.Select(
-            choices=ROL_REGISTRO_CHOICES,
+            choices=ROL_REGISTRO_OPCIONES,
             attrs={"class": "form-select"},
         ),
         error_messages={"required": "El rol es obligatorio."},
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Requisitos de contraseña visibles ANTES de enviar el formulario.
+        self.requisitos_password = password_validators_help_texts()
 
     # ------------------------------------------------------------------
     # Validaciones de campo
@@ -100,6 +118,8 @@ class RegistroForm(forms.Form):
         """
         rol = self.cleaned_data.get("rol", "").strip()
         roles_validos = {r.value for r in Usuario.Rol}
+        if not rol:
+            raise ValidationError("Selecciona el tipo de cuenta: Cliente o Restaurante.")
         if rol not in roles_validos:
             raise ValidationError("Rol no válido.")
         if rol == Usuario.Rol.ADMIN:
@@ -134,5 +154,6 @@ class LoginForm(AuthenticationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Nombre de usuario"
         self.fields["username"].widget.attrs.update({"class": "form-control"})
         self.fields["password"].widget.attrs.update({"class": "form-control"})

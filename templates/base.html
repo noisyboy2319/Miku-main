@@ -70,8 +70,14 @@
             {% elif user.rol == "RESTAURANTE" %}<span class="badge bg-success ms-1">Restaurante</span>
             {% else %}<span class="badge bg-info text-dark ms-1">Cliente</span>{% endif %}
           </span>
-          {% if user.rol == "RESTAURANTE" %}<a href="{% url 'restaurantes:mi_establecimiento' %}" class="btn btn-outline-light btn-sm">Mi local</a>{% endif %}
-          {% if user.rol == "ADMIN" %}<a href="{% url 'restaurantes:panel_administracion' %}" class="btn btn-outline-light btn-sm">Panel ADMIN</a>{% endif %}
+          {% if user.rol == "RESTAURANTE" %}
+            <a href="{% url 'restaurantes:mi_establecimiento' %}" class="btn btn-outline-light btn-sm">Mi local</a>
+            <a href="{% url 'platos:lista' %}" class="btn btn-outline-light btn-sm">Mis platos</a>
+          {% endif %}
+          {% if user.rol == "ADMIN" %}
+            <a href="{% url 'restaurantes:panel_administracion' %}" class="btn btn-outline-light btn-sm">Panel ADMIN</a>
+            <a href="{% url 'restaurantes:pendientes' %}" class="btn btn-outline-light btn-sm">Pendientes</a>
+          {% endif %}
           <form method="post" action="/logout/" class="d-inline m-0">{% csrf_token %}<button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button></form>
         </div>
       {% else %}

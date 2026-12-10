@@ -19,6 +19,7 @@
           {% if form.non_field_errors %}
             <div class="alert alert-danger py-2" role="alert">
               {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+              <div class="small mt-1">Revisa que tu nombre de usuario y tu contraseña estén bien escritos.</div>
             </div>
           {% endif %}
 
@@ -27,6 +28,7 @@
               Nombre de usuario
             </label>
             {{ form.username }}
+            <div class="form-text">Es el nombre de usuario que elegiste al registrarte, no tu correo.</div>
           </div>
 
           <div class="mb-4">
@@ -35,6 +37,10 @@
             </label>
             {{ form.password }}
           </div>
+          <p class="small text-muted mb-3">
+            ¿Olvidaste tu contraseña? La recuperación automática aún no está disponible;
+            estará en una próxima versión de MIKU.
+          </p>
 
           <div class="d-grid">
             <button type="submit" class="btn btn-primary">Entrar</button>
@@ -53,3 +59,5 @@
   </div>
 </div>
 {% endblock %}
+
+{% block extra_js %}{% include "includes/mostrar_password.html" %}{% endblock %}
