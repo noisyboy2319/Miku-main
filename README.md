@@ -56,6 +56,18 @@ La interfaz web utiliza un fondo azul claro (`#EAF3FB`) y navegación principal 
 
 Para actualizar una base de datos existente, ejecutar `python manage.py migrate` para aplicar el campo de fotografía. En desarrollo, las imágenes se sirven desde `MEDIA_URL`; en producción debe configurarse almacenamiento multimedia seguro.
 
+## Correcciones de la matriz de fricción (Laboratorio 10)
+
+Tras la prueba de usabilidad cruzada se corrigieron los hallazgos de MIKU (HU-01 a HU-09). El detalle y la
+trazabilidad están en `.kiro/specs/correcciones-friccion/`. Resumen:
+
+- Registro: tipo de cuenta obligatorio y explicado, requisitos de contraseña visibles y botón «Mostrar contraseña».
+- Barra superior por rol (Mi local, Mis platos, Panel ADMIN, Pendientes) y pantalla de «Acceso no permitido».
+- Registro y edición del local: teléfono, dirección y correo validados; no se repiten entre locales.
+- Rechazo de un establecimiento con motivo obligatorio, visible para el propietario (requiere `python manage.py migrate`).
+- Platos: ayudas de foto y precio, formato único `S/ 12.00`, quitar foto y disponibilidad visible.
+- Pendiente: recuperación de contraseña (R3).
+
 ## Documentación SDD
 
 Las especificaciones del catálogo están en `.kiro/specs/catalogo/requirements.md`, `design.md` y `tasks.md`. Las especificaciones históricas de R1 se conservan en sus carpetas respectivas.
