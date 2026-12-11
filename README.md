@@ -138,7 +138,7 @@ Variables de entorno mínimas:
 | `PYTHONUNBUFFERED` | `1` |
 | `DJANGO_SUPERUSER_USERNAME` | `admin` |
 | `DJANGO_SUPERUSER_EMAIL` | `admin@miku.com` |
-| `DJANGO_SUPERUSER_PASSWORD` | contraseña segura (solo la primera vez) |
+| `DJANGO_SUPERUSER_PASSWORD` | contraseña segura (se aplica en cada build) |
 
 El build ejecuta `collectstatic`, `migrate`, carga los datos demo
 (`fixtures/demo.json`) y crea el superusuario `admin` con rol `ADMIN`

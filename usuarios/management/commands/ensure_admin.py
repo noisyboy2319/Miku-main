@@ -40,16 +40,25 @@ class Command(BaseCommand):
             defaults={"email": email},
         )
 
-        if created:
-            user.set_password(password)
-            self.stdout.write(f"ensure_admin: usuario '{username}' creado.")
-
+        # Se guarda siempre la contraseña indicada por la variable de entorno.
+        # Así, cambiar DJANGO_SUPERUSER_PASSWORD y redesplegar restablece la clave.
+        user.set_password(password)
         user.email = email or user.email
         user.rol = Usuario.Rol.ADMIN
         user.is_staff = True
         user.is_superuser = True
-        user.save(update_fields=["email", "rol", "is_staff", "is_superuser"])
+        user.save(
+            update_fields=[
+                "password",
+                "email",
+                "rol",
+                "is_staff",
+                "is_superuser",
+            ]
+        )
 
+        accion = "creado" if created else "actualizado"
         self.stdout.write(
-            f"ensure_admin: '{username}' listo (rol ADMIN, is_staff, is_superuser)."
+            f"ensure_admin: usuario '{username}' {accion} "
+            "(rol ADMIN, is_staff, is_superuser, contraseña aplicada)."
         )
