@@ -107,14 +107,19 @@ variables de entorno).
 
 Repositorio: <https://github.com/noisyboy2319/Miku-main> (rama `master`).
 
+Sitio desplegado: <https://miku-vpff.onrender.com>  
+Panel ADMIN: <https://miku-vpff.onrender.com/restaurantes/administracion/>  
+Usuario inicial: `admin` · contraseña: la definida en `DJANGO_SUPERUSER_PASSWORD`.
+
 ### Opción rápida (Blueprint)
 
 1. Inicia sesión en [Render](https://render.com/).
 2. Abre este enlace: <https://render.com/deploy?repo=https://github.com/noisyboy2319/Miku-main>
 3. Render detecta `render.yaml` y pide el valor de `DJANGO_SUPERUSER_PASSWORD`
    (contraseña del usuario `admin`). Escribe una contraseña segura.
-4. Pulsa **Apply** y espera el build. La URL será algo como
-   `https://miku.onrender.com`.
+4. Pulsa **Apply** y espera el build. La URL será
+   `https://miku-vpff.onrender.com` (Render agrega un sufijo si el nombre ya está
+   ocupado).
 
 ### Opción manual
 
