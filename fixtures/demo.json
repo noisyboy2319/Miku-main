@@ -1,0 +1,129 @@
+[
+{
+  "model": "usuarios.usuario",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$xisU4HMz92hMtinP8cMShI$hjresv7ptXbPRY5Yt3qWBnCPVFYsdhwcPDPLP3yEd3E=",
+    "last_login": "2026-12-11T02:49:47.393Z",
+    "is_superuser": true,
+    "username": "admin_nuevo",
+    "first_name": "",
+    "last_name": "",
+    "email": "noisyboy2319@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-11T02:35:44.448Z",
+    "rol": "ADMIN",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "usuarios.usuario",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$JgpPFLeX1zbf4kmEVmGhZG$8u1KfMYvkkJMJblAHS41fBVGQx1qJyp8TmBMvIp1fM4=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "admin_nuevo_cliente",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@miku.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-11T02:37:13.915Z",
+    "rol": "CLIENTE",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "usuarios.usuario",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ZIyLwFjAqFbsxL6ToOiRzT$E4iP8h4eRqn+2HPK/xlXyTzhGBF3clvdlULBMKD23n4=",
+    "last_login": "2026-12-11T02:47:32.204Z",
+    "is_superuser": false,
+    "username": "comegratis",
+    "first_name": "",
+    "last_name": "",
+    "email": "noisyboy231945@outlook.es",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-11T02:43:28.156Z",
+    "rol": "RESTAURANTE",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "usuarios.usuario",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$Wkc3nsWxg8RBBj72pt9rfr$IHjd3oEBKLPn597AqCs/fZlccjU7rtCQVtAIiHtLCiI=",
+    "last_login": "2026-12-11T02:50:10.965Z",
+    "is_superuser": false,
+    "username": "gloton",
+    "first_name": "",
+    "last_name": "",
+    "email": "gloton123@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-11T02:50:08.143Z",
+    "rol": "CLIENTE",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "restaurantes.establecimiento",
+  "pk": 1,
+  "fields": {
+    "propietario": 3,
+    "nombre": "todito",
+    "descripcion": "come todo lo que puedas comer",
+    "direccion": "av perez de cuellas 350",
+    "telefono": "992 323 504",
+    "correo_contacto": "comegratis@gmail.com",
+    "fotografia": "restaurantes/images_1.jpg",
+    "motivo_rechazo": "",
+    "estado": "APROBADO",
+    "creado_en": "2026-12-11T02:44:27.275Z",
+    "actualizado_en": "2026-12-11T02:46:07.889Z"
+  }
+},
+{
+  "model": "platos.plato",
+  "pk": 1,
+  "fields": {
+    "establecimiento": 1,
+    "nombre": "ceviche",
+    "descripcion": "ya lo arregke gracias",
+    "fotografia": "platos/images_2.jpg",
+    "precio": "15.00",
+    "categoria": "ENTRADA",
+    "disponible": true,
+    "estado": "APROBADO",
+    "motivo_rechazo": "",
+    "creado_en": "2026-12-11T02:45:18.405Z",
+    "actualizado_en": "2026-12-11T02:49:13.880Z"
+  }
+},
+{
+  "model": "platos.plato",
+  "pk": 2,
+  "fields": {
+    "establecimiento": 1,
+    "nombre": "mazamorra morada",
+    "descripcion": "hecho a base de maiz morado",
+    "fotografia": "platos/images_3.jpg",
+    "precio": "4.00",
+    "categoria": "POSTRE",
+    "disponible": true,
+    "estado": "APROBADO",
+    "motivo_rechazo": "",
+    "creado_en": "2026-12-11T02:48:42.587Z",
+    "actualizado_en": "2026-12-11T02:49:12.793Z"
+  }
+}
+]

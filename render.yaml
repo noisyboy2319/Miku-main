@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: miku
+    runtime: python
+    plan: free
+    branch: master
+    autoDeploy: true
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn miku.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      # Render Free no tiene servidor de medios: Django sirve /media/.
+      - key: SERVE_MEDIA
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # El superusuario se crea en el build. Render pedirá la contraseña.
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: "admin"
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: "admin@miku.com"
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Correo real opcional (si no se define, los correos van a los logs).
+      # - key: MIKU_EMAIL_HOST
+      #   sync: false
+      # - key: MIKU_EMAIL_PORT
+      #   value: "587"
+      # - key: MIKU_EMAIL_USER
+      #   sync: false
+      # - key: MIKU_EMAIL_PASSWORD
+      #   sync: false
+      # - key: MIKU_EMAIL_USE_TLS
+      #   value: "1"
+      # - key: MIKU_EMAIL_FROM
+      #   value: "MIKU <no-responder@tudominio.com>"

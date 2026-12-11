@@ -18,5 +18,11 @@ venv.bak/
 .vscode/
 .idea/
 
+# Estáticos recolectados por collectstatic
+staticfiles/
+
+# Logs
+*.log
+
 # Archivos multimedia subidos por usuarios
 media/

@@ -98,3 +98,69 @@ Las especificaciones del catálogo están en `.kiro/specs/catalogo/requirements.
 Las pruebas de R2 se añadieron al proyecto. En el entorno donde se preparó este paquete no fue posible instalar Django/Pillow porque no había conexión al índice de paquetes; por tanto, `manage.py check` y `manage.py test` todavía deben ejecutarse en el entorno local del equipo. No se afirma que las pruebas hayan pasado.
 
 El ZIP de entrada no contenía `.git`, por lo que no se puede informar su rama ni su estado de cambios sin volver a descargarlo/extraerlo desde un clon Git real.
+
+## Despliegue en Render
+
+El proyecto ya incluye `render.yaml`, `build.sh` y la configuración de producción en
+`miku/settings.py` (WhiteNoise, Gunicorn, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` y
+variables de entorno).
+
+Repositorio: <https://github.com/noisyboy2319/Miku-main> (rama `master`).
+
+### Opción rápida (Blueprint)
+
+1. Inicia sesión en [Render](https://render.com/).
+2. Abre este enlace: <https://render.com/deploy?repo=https://github.com/noisyboy2319/Miku-main>
+3. Render detecta `render.yaml` y pide el valor de `DJANGO_SUPERUSER_PASSWORD`
+   (contraseña del usuario `admin`). Escribe una contraseña segura.
+4. Pulsa **Apply** y espera el build. La URL será algo como
+   `https://miku.onrender.com`.
+
+### Opción manual
+
+Crea un **Web Service** conectado al repositorio con:
+
+- Runtime: `Python`
+- Plan: `Free`
+- Build Command: `./build.sh`
+- Start Command:
+  `gunicorn miku.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120`
+- Health Check Path: `/`
+
+Variables de entorno mínimas:
+
+| Variable | Valor |
+| --- | --- |
+| `PYTHON_VERSION` | `3.12.8` |
+| `SECRET_KEY` | valor aleatorio largo (Render puede generarlo) |
+| `DEBUG` | `False` |
+| `SERVE_MEDIA` | `1` |
+| `PYTHONUNBUFFERED` | `1` |
+| `DJANGO_SUPERUSER_USERNAME` | `admin` |
+| `DJANGO_SUPERUSER_EMAIL` | `admin@miku.com` |
+| `DJANGO_SUPERUSER_PASSWORD` | contraseña segura (solo la primera vez) |
+
+El build ejecuta `collectstatic`, `migrate`, carga los datos demo
+(`fixtures/demo.json`) y crea el superusuario `admin` con rol `ADMIN`
+(comando `python manage.py ensure_admin`).
+
+### Datos de demostración
+
+`fixtures/demo.json` incluye el local **todito**, los platos **ceviche** y
+**mazamorra morada**, y los usuarios que ya existían en la base local. Las
+contraseñas de esos usuarios son las mismas de la base original.
+
+Para cambiar o recuperar una contraseña desde Render:
+
+- Panel de Render → servicio → **Shell**:
+  `python manage.py changepassword admin`
+- O usa «¿Olvidaste tu contraseña?». Sin SMTP configurado, el correo se imprime
+  en los **Logs** del servicio (busca el enlace de recuperación).
+
+### Limitaciones del plan Free
+
+Render Free usa un disco **efímero**: la base SQLite y las fotografías subidas por
+los usuarios se reinician en cada despliegue o reinicio. Los datos demo y las
+imágenes incluidas en el repositorio sí se restauran en cada build. Para datos
+permanentes, cambia a un disco persistente de Render o define `DATABASE_URL` con
+un Postgres (Neon, Supabase, Render Postgres).
